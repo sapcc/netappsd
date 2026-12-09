@@ -26,8 +26,6 @@ spec:
             - qa-de-1
             - --tag
             - cinder
-            - --worker
-            - netapp-harvest-exporter-cinder-worker
           resources:
             requests:
               cpu: 100m
@@ -51,11 +49,6 @@ spec:
                 secretKeyRef:
                   name: netappsd
                   key: netappUsername
-            - name: NETAPP_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: netappsd
-                  key: netappPassword
             - name: POD_NAMESPACE
               valueFrom:
                 fieldRef:

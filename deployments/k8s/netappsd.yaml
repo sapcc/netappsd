@@ -19,11 +19,14 @@ rules:
     resources: ["endpoints"]
     verbs: ["get", "list"]
   - apiGroups: [""]
-    resources: ["pods"]
-    verbs: ["get", "list", "update", "patch"]
+    resources: ["configmaps"]
+    verbs: ["get", "create", "update"]
   - apiGroups: ["apps"]
     resources: ["deployments"]
-    verbs: ["get", "list", "update", "patch"]
+    verbs: ["get", "create", "update"]
+  - apiGroups: ["security.cloud.sap"]
+    resources: ["netappcredentials"]
+    verbs: ["get", "create", "update", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -48,6 +51,21 @@ data:
   netboxHost: {{ .Env.NETBOX_URL | base64.Encode }}
   netboxToken: {{ .Env.NETBOX_TOKEN | base64.Encode }}
   netappUsername: {{ .Env.NETAPP_USERNAME | base64.Encode }}
-  netappPassword: {{ .Env.NETAPP_PASSWORD | base64.Encode }}
 ---
 
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: netappsd-harvest
+  namespace: netapp-exporters
+data:
+  rest.custom.yaml:
+    {{ file.Read "./deployments/k8s/etc/rest.custom.yaml" | toYAML | indent 2 }}
+  rest.custom_node.yaml:
+    {{ file.Read "./deployments/k8s/etc/rest.custom_node.yaml" | toYAML | indent 2 }}
+  rest.custom_volume.yaml:
+    {{ file.Read "./deployments/k8s/etc/rest.custom_volume.yaml" | toYAML | indent 2 }}
+  rest.limited.yaml:
+    {{ file.Read "./deployments/k8s/etc/rest.limited.yaml" | toYAML | indent 2 }}
+  restperf.limited.yaml:
+    {{ file.Read "./deployments/k8s/etc/restperf.limited.yaml" | toYAML | indent 2 }}

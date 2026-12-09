@@ -2,7 +2,6 @@ package master
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -28,27 +27,20 @@ var Cmd = &cobra.Command{
 		}))
 		slog.SetDefault(l)
 
-		workerName := viper.GetString("worker")
-		workerLabel := viper.GetString("worker_label")
-		if workerLabel == "" {
-			workerLabel = fmt.Sprintf("name=%s", workerName)
-		}
-
 		netappsdMaster := new(NetappsdMaster)
 		netappsdMaster.NetAppSD = &netappsd.NetAppSD{
-			NetboxHost:     viper.GetString("netbox_host"),
-			NetboxToken:    viper.GetString("netbox_token"),
-			Namespace:      viper.GetString("pod_namespace"),
-			Region:         viper.GetString("region"),
-			FilerTag:       viper.GetString("tag"),
-			WorkerName:     workerName,
-			WorkerLabel:    workerLabel,
-			NetAppUsername: viper.GetString("netapp_username"),
-			NetAppPassword: viper.GetString("netapp_password"),
+			NetboxHost:      viper.GetString("netbox_host"),
+			NetboxToken:     viper.GetString("netbox_token"),
+			Namespace:       viper.GetString("pod_namespace"),
+			Region:          viper.GetString("region"),
+			FilerTag:        viper.GetString("tag"),
+			NetAppUsername:  viper.GetString("netapp_username"),
+			PollerImage:     viper.GetString("poller_image"),
+			PollerConfigMap: viper.GetString("poller_config_map"),
 		}
 
 		slog.Info("starting netappsd master")
-		slog.Info("netappsd master config", "region", netappsdMaster.Region, "tag", netappsdMaster.FilerTag, "worker", netappsdMaster.WorkerName)
+		slog.Info("netappsd master config", "region", netappsdMaster.Region, "tag", netappsdMaster.FilerTag)
 
 		if err := netappsdMaster.Run(ctx); err != nil {
 			slog.Error(err.Error())
@@ -68,14 +60,14 @@ func init() {
 	Cmd.Flags().StringP("netbox-token", "", "", "The token to authenticate against netbox")
 	Cmd.Flags().StringP("region", "r", "", "The region to filter netbox devices")
 	Cmd.Flags().StringP("tag", "t", "", "The tag to filter netbox devices")
-	Cmd.Flags().StringP("worker", "w", "", "The deployment name of workers")
-	Cmd.Flags().StringP("worker-label", "", "", "The label of worker pods")
+	Cmd.Flags().String("poller-image", "keppel.eu-de-1.cloud.sap/ccloud-dockerhub-mirror/rahulguptajss/harvest:23.11.0-1", "The Harvest image of the pollers")
+	Cmd.Flags().String("poller-config-map", "netappsd-harvest", "The ConfigMap with the Harvest collector templates")
 
 	viper.BindPFlag("listen_addr", Cmd.Flags().Lookup("listen-addr"))
 	viper.BindPFlag("netbox_host", Cmd.Flags().Lookup("netbox-host"))
 	viper.BindPFlag("netbox_token", Cmd.Flags().Lookup("netbox-token"))
 	viper.BindPFlag("tag", Cmd.Flags().Lookup("tag"))
 	viper.BindPFlag("region", Cmd.Flags().Lookup("region"))
-	viper.BindPFlag("worker", Cmd.Flags().Lookup("worker"))
-	viper.BindPFlag("worker_label", Cmd.Flags().Lookup("worker-label"))
+	viper.BindPFlag("poller_image", Cmd.Flags().Lookup("poller-image"))
+	viper.BindPFlag("poller_config_map", Cmd.Flags().Lookup("poller-config-map"))
 }

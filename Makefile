@@ -4,7 +4,7 @@
 
 OS?=linux
 ARCH?=amd64
-PROFILE?=master,worker
+PROFILE?=master
 KUBECTL_CONTEXT?=qa-de-1
 
 GOFILES:=$(shell find . -name '*.go' -not -path "./vendor/*")
@@ -41,15 +41,12 @@ define generate_manifests
 endef
 
 .PHONY: manifests
-manifests: netappsd.yaml master.yaml worker.yaml
+manifests: netappsd.yaml master.yaml
 
 netappsd.yaml:
 	$(call generate_manifests,$@)
 
 master.yaml:
-	$(call generate_manifests,$@)
-
-worker.yaml:
 	$(call generate_manifests,$@)
 
 # Dev
@@ -69,4 +66,3 @@ debug: build manifests
 clear:
 	kubectl delete -f $(OUT_DIR)/netappsd.yaml --ignore-not-found
 	kubectl delete -f $(OUT_DIR)/master.yaml --ignore-not-found
-	kubectl delete -f $(OUT_DIR)/worker.yaml --ignore-not-found
