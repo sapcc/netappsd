@@ -20,14 +20,3 @@ profiles:
       - op: add
         path: /manifests/rawYaml/-
         value: _output/master.yaml
-
-  - name: worker
-    patches:
-      - op: add
-        path: /manifests/rawYaml/-
-        value: _output/worker.yaml
-
-portForward:
-  - resourceType: deployment
-    resourceName: netappsd-worker
-    port: 13000
