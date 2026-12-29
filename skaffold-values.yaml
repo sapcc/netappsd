@@ -1,0 +1,25 @@
+global:
+  region: qa-de-2
+  registry: keppel.eu-de-2.cloud.sap
+  dockerHubMirror: keppel.eu-de-2.cloud.sap/ccloud-dockerhub-mirror
+  netbox_host: netbox.global.cloud.sap
+  netbox_api_token: ""  # pass via --set global.netbox_api_token=... at deploy time
+  prometheus: storage
+  availability_zones:
+    - qa-de-2a
+    - qa-de-2b
+    - qa-de-2c
+
+netapp-harvest-exporter:
+  enabled: true
+  apps:
+    manila:
+      enabled: true
+
+  harvest:
+    netapp:
+      user: CCopsROuser
+
+  netappsd:
+    image:
+      repository: i-cant-believe-its-not-cloud-infrastructure-dev/netappsd-amd64

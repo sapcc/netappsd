@@ -1,0 +1,16 @@
+apiVersion: skaffold/v4beta4
+kind: Config
+metadata:
+  name: netappsd
+build:
+  local: {}
+  platforms: ["linux/amd64"]
+  artifacts:
+    - image: keppel.eu-de-2.cloud.sap/ccloud/netappsd-amd64
+      docker:
+        dockerfile: deployments/Dockerfile-skaffold
+
+manifests:
+  rawYaml:
+    - _output/cm.yaml
+    - _output/master.yaml
