@@ -1,4 +1,4 @@
-apiVersion: skaffold/v4beta4
+apiVersion: skaffold/v4beta11
 kind: Config
 metadata:
   name: netappsd
@@ -6,28 +6,18 @@ build:
   local: {}
   platforms: ["linux/amd64"]
   artifacts:
-    - image: keppel.eu-de-1.cloud.sap/ccloud/netappsd-amd64
+    - image: keppel.eu-de-2.cloud.sap/i-cant-believe-its-not-cloud-infrastructure-dev/netappsd-amd64
       docker:
         dockerfile: deployments/Dockerfile-skaffold
 
-manifests:
-  rawYaml:
-    - _output/netappsd.yaml
-
-profiles:
-  - name: master
-    patches:
-      - op: add
-        path: /manifests/rawYaml/-
-        value: _output/master.yaml
-
-  - name: worker
-    patches:
-      - op: add
-        path: /manifests/rawYaml/-
-        value: _output/worker.yaml
-
-portForward:
-  - resourceType: deployment
-    resourceName: netappsd-worker
-    port: 13000
+deploy:
+  helm:
+    releases:
+      - name: netapp-exporter
+        namespace: infra-monitoring
+        chartPath: ../../../helm-charts.git/.worktrees/netapp-exporter-per-filer/prometheus-exporters/netapp-exporter
+        valuesFiles:
+          - skaffold-values.yaml
+        setValueTemplates:
+          global.netbox_api_token: "{{.NETBOX_TOKEN}}"
+          netapp-harvest-exporter.netappsd.image.tag: "{{.IMAGE_TAG_keppel_eu_de_2_cloud_sap_i_cant_believe_its_not_cloud_infrastructure_dev_netappsd_amd64}}"

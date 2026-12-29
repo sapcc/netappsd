@@ -9,7 +9,6 @@ import (
 	"github.com/spf13/viper"
 
 	"github.com/sapcc/netappsd/cmd/master"
-	"github.com/sapcc/netappsd/cmd/worker"
 	"github.com/sapcc/netappsd/internal/pkg/utils"
 )
 
@@ -17,9 +16,8 @@ var rootCmd = &cobra.Command{
 	Use:   "netappsd",
 	Short: "NetApp filer discovery and exporter initiator",
 	Long: `
-Netappsd runs in master and worker mode. The master mode is used to discover
-NetApp filers from netbox and monitor the workers. The workers request a
-filer from the master and start the exporter for it.`,
+Netappsd discovers NetApp filers from netbox and manages a NetappCredential,
+ConfigMap and poller Deployment for each of them.`,
 }
 
 func main() {
@@ -36,7 +34,6 @@ func init() {
 	viper.BindPFlag("debug", rootCmd.PersistentFlags().Lookup("debug"))
 
 	rootCmd.AddCommand(master.Cmd)
-	rootCmd.AddCommand(worker.Cmd)
 
 	logLvl := new(slog.LevelVar)
 	addSource := false
